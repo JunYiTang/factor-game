@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>因數大作戰 🎮</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="particles-container"></div>
+
+  <header>
+    <div class="header-title">🎮 因數大作戰</div>
+    <div class="header-stats">
+      <div class="stat-pill">⭐ <span id="score">0</span></div>
+      <div class="stat-pill">第 <span id="level">1</span> 關</div>
+      <div class="stat-pill best-score">🏆 <span id="best-score">0</span></div>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="mode-group">
+      <button class="mode-btn active" id="mode1-btn" onclick="switchMode(1)">🔍 找因數</button>
+      <button class="mode-btn" id="mode2-btn" onclick="switchMode(2)">🧩 因數配對</button>
+      <button class="help-btn" onclick="showTutorial()">📚 說明</button>
+    </div>
+    <div class="diff-group">
+      <button class="diff-btn active" data-diff="easy" onclick="setDifficulty('easy')">🐣 新手</button>
+      <button class="diff-btn" data-diff="medium" onclick="setDifficulty('medium')">🐤 進階</button>
+      <button class="diff-btn" data-diff="hard" onclick="setDifficulty('hard')">🐦 挑戰</button>
+    </div>
+  </div>
+
+  <!-- Mode 1: Find Factors -->
+  <div id="mode1-area" class="game-area">
+    <div class="target-card">
+      <div class="target-label">找出所有能整除這個數的因數！</div>
+      <div class="target-number" id="target-number">–</div>
+    </div>
+
+    <div class="progress-row">
+      <span class="progress-text">已找到 <span id="found-count">0</span> / <span id="total-count">?</span> 個因數</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="number-grid" id="number-grid"></div>
+
+    <div class="found-list-wrap">
+      <div class="found-label">已找到的因數：</div>
+      <div class="found-list" id="found-list"></div>
+    </div>
+  </div>
+
+  <!-- Mode 2: Factor Pair -->
+  <div id="mode2-area" class="game-area hidden">
+    <div class="target-card">
+      <div class="target-label">因數配對</div>
+      <div class="mode2-question">
+        <span class="tag-factor" id="m2-factor">3</span>
+        <span class="q-text"> 是 </span>
+        <span class="tag-target" id="m2-target">24</span>
+        <span class="q-text"> 的因數</span>
+      </div>
+      <div class="mode2-ask">
+        那麼 <span class="tag-factor" id="m2-factor-b">3</span> &times; <span class="tag-blank">？</span> = <span class="tag-target" id="m2-target-b">24</span>
+      </div>
+    </div>
+    <div class="choices-grid" id="choices-grid"></div>
+  </div>
+
+  <!-- Timer (hard mode) -->
+  <div id="timer-bar" class="timer-bar hidden">
+    <span class="timer-icon">⏰</span>
+    <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+    <span class="timer-text"><span id="timer-num">60</span> 秒</span>
+  </div>
+
+  <!-- Educational Modal -->
+  <div class="overlay hidden" id="edu-overlay">
+    <div class="modal edu-modal">
+      <div class="modal-header" id="modal-header">✅ 答對了！</div>
+      <div class="modal-eq" id="modal-eq">24 ÷ 3 = 8</div>
+      <div class="modal-sub" id="modal-sub">整除，沒有餘數！</div>
+      <div class="canvas-wrap">
+        <canvas id="rect-canvas" width="340" height="210"></canvas>
+        <div class="canvas-legend" id="canvas-legend"></div>
+      </div>
+      <div class="modal-conclusion" id="modal-conclusion">所以 3 是 24 的因數 ✓<br>3 × 8 = 24</div>
+      <button class="btn-primary" onclick="closeEduModal()">繼續 👍</button>
+    </div>
+  </div>
+
+  <!-- Tutorial Modal -->
+  <div class="overlay hidden" id="tut-overlay">
+    <div class="modal tut-modal">
+      <h2>📚 什麼是因數？</h2>
+      <p class="tut-p">因數就是能<strong>整除</strong>一個數的數。</p>
+      <p class="tut-p">「整除」= 除完之後<strong>沒有餘數</strong>！</p>
+
+      <div class="tut-examples">
+        <div class="tut-ex ok">12 ÷ 3 = 4 ✅<br><small>整除，沒有餘數 → 3 是 12 的因數</small></div>
+        <div class="tut-ex bad">12 ÷ 5 = 2 餘 2 ❌<br><small>有餘數 → 5 不是 12 的因數</small></div>
+      </div>
+
+      <p class="tut-p">🍬 把 <strong>12</strong> 顆糖排成整齊的行列：</p>
+      <canvas id="tut-canvas" width="320" height="140"></canvas>
+
+      <div class="tut-slider-row">
+        <label>每排 <strong id="tut-rows-val">3</strong> 個</label>
+        <input type="range" id="tut-range" min="1" max="12" value="3" oninput="updateTutCanvas(+this.value)">
+      </div>
+      <div class="tut-verdict" id="tut-verdict">3 × 4 = 12 ✅ &nbsp;3 是 12 的因數！</div>
+
+      <button class="btn-primary" onclick="closeTutorial()">了解了！🎉</button>
+    </div>
+  </div>
+
+  <!-- Celebration Overlay -->
+  <div class="overlay hidden" id="cel-overlay">
+    <div class="modal cel-modal">
+      <div class="cel-emoji" id="cel-emoji">🎉</div>
+      <div class="cel-title" id="cel-title">全部找到了！</div>
+      <div class="cel-stars" id="cel-stars">⭐⭐⭐</div>
+      <div class="cel-bonus" id="cel-bonus">+50 分！</div>
+      <button class="btn-primary" onclick="nextRound()">下一題 ➡️</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
